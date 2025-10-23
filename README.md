@@ -1,4 +1,4 @@
-# atcoder-userlist-tasklist
+# aoj-userlist-tasklist
 
 ユーザリストと問題リストを入力することで，各ユーザが各問題を解けているか表形式で表示するツール
 

@@ -78,13 +78,13 @@ function makeTable(userList, taskList) {
     for (const user of userList) {
         const tr = document.createElement('tr')
         const thUser = document.createElement('th')
-        thUser.innerHTML = `<a href="https://kenkoooo.com/atcoder/#/user/${user}?userPageTab=Submissions" target="_blank">${user}<div class="text-muted" style="font-size: 0.6rem;"></div></a>`
+        thUser.innerHTML = `<a href="https://onlinejudge.u-aizu.ac.jp/status/users/${user}/submissions/1" target="_blank">${user}<div class="text-muted" style="font-size: 0.6rem;"></div></a>`
         thUser.classList.add("user")
         tr.appendChild(thUser)
         for (const task of taskList) {
             const td = document.createElement('td')
             td.style = 'text-align: center'
-            td.innerHTML = `<a href="https://atcoder.jp/contests/${getContestId(task.taskUrl)}/submissions?f.Task=${getTaskId(task.taskUrl)}&f.LanguageName=&f.Status=&f.User=${user}" target="_blank""></a>`
+            td.innerHTML = `<span></span>`
             tr.appendChild(td)
         }
         tBody.appendChild(tr)
@@ -107,7 +107,7 @@ function updateStatus(userList, taskList, paramLimitTime, paramWholeLimitTime) {
             wholeLastTimeTh.classList.remove('table-danger')
             const wholeLastTimeTdD = new Date(0)
             wholeLastTimeTdD.setUTCSeconds(wholeLastTime > 0 ? wholeLastTime : 1000000000000000000)
-            wholeLastTimeTh.children[0].children[0].innerHTML = wholeLastTime > 0 ? getTimeD(wholeLastTimeTdD) : ""
+            wholeLastTimeTh.children[0].children[0].innerHTML = wholeLastTime > 0 ? (now - wholeLastTimeTdD <= 1000 * 60 * 60 * 24 ? getTimeD(wholeLastTimeTdD) : getDateYMD(wholeLastTimeTdD)) : ""
             const elapsedTime = now - wholeLastTimeTdD
             if (elapsedTime >= paramWholeLimitTime * 1000) wholeLastTimeTh.classList.add('table-danger')
 
@@ -143,7 +143,7 @@ function updateStatus(userList, taskList, paramLimitTime, paramWholeLimitTime) {
                     td.classList.add('table-success')
                 }
                 if (1 <= status && status <= 2) {
-                    td.children[0].innerHTML += `<div class="text-muted" style="font-size: 0.6rem;">${now - firstTimeD <= 1000 * 60 * 60 * 24 ? getTimeD(firstTimeD) : "1日以上前"}</div><div class="text-muted" style="font-size: 0.6rem;">${now - lastTimeD <= 1000 * 60 * 60 * 24 ? getTimeD(lastTimeD) : "1日以上前"}</div>`
+                    td.children[0].innerHTML += `<div class="text-muted" style="font-size: 0.6rem;">${now - firstTimeD <= 1000 * 60 * 60 * 24 ? getTimeD(firstTimeD) : getDateYMD(firstTimeD)}</div><div class="text-muted" style="font-size: 0.6rem;">${now - lastTimeD <= 1000 * 60 * 60 * 24 ? getTimeD(lastTimeD) : getDateYMD(lastTimeD)}</div>`
                 }
             }
         });
@@ -154,21 +154,27 @@ function getTimeD(date) {
     return ('0' + date.getHours()).slice(-2) + ':' + ('0' + date.getMinutes()).slice(-2) + ':' + ('0' + date.getSeconds()).slice(-2)
 }
 
+function getDateYMD(date) {
+    const year = date.getFullYear()
+    const month = ('0' + (date.getMonth() + 1)).slice(-2)
+    const day = ('0' + date.getDate()).slice(-2)
+    return `${year}/${month}/${day}`
+}
+
 function getTime(t) {
     return Math.floor(t / 3600) + 'h ' + ('0' + Math.floor(t / 60) % 60).slice(-2) + 'm ' + ('0' + t % 60).slice(-2) + 's'
 }
 
 async function downloadSubmissions(userId) {
-    let second = 0;
-    let submissions = [];
-    while (true) {
-        let req = new XMLHttpRequest();
-        req.open("GET", `https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions?user=${userId}&from_second=${second}`, false);
-        req.send(null);
-        let tmp = JSON.parse(req.responseText);
-        submissions = submissions.concat(tmp);
-        if (tmp.length < 500) break;
-        else second = tmp.slice(-1)[0]['epoch_second'];
-    }
-    return submissions;
+    let req = new XMLHttpRequest();
+    req.open("GET", `https://judgeapi.u-aizu.ac.jp/submission_records/users/${userId}?size=99999999`, false);
+    req.send(null);
+    let submissions = JSON.parse(req.responseText);
+    
+    // AOJのデータ形式をAtCoderライクに変換
+    return submissions.map(submission => ({
+        problem_id: submission.problemId,
+        result: submission.status === 4 ? 'AC' : 'WA',
+        epoch_second: Math.floor(new Date(submission.submissionDate).getTime() / 1000)
+    }));
 }
