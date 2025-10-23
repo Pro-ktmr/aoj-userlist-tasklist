@@ -51,7 +51,21 @@ function loadUserList(paramUserList) {
   for (let user of paramUserList.split("\n")) {
     user = user.trim();
     if (user == "") continue;
-    res.push(user);
+    
+    if (user.includes(",")) {
+      const realName = user.split(",")[0].trim();
+      const aojUserName = user.split(",")[1].trim();
+      res.push({
+        realName: realName,
+        aojUserName: aojUserName
+      });
+    } else {
+      // 後方互換性のため、カンマがない場合はAOJユーザ名のみとして扱う
+      res.push({
+        realName: user,
+        aojUserName: user
+      });
+    }
   }
   return res;
 }
@@ -100,7 +114,7 @@ function makeTable(userList, taskList) {
   for (const user of userList) {
     const tr = document.createElement("tr");
     const thUser = document.createElement("th");
-    thUser.innerHTML = `<a href="https://onlinejudge.u-aizu.ac.jp/status/users/${user}/submissions/1" target="_blank">${user}<div class="text-muted" style="font-size: 0.6rem;"></div></a>`;
+    thUser.innerHTML = `<a href="https://onlinejudge.u-aizu.ac.jp/status/users/${user.aojUserName}/submissions/1" target="_blank">${user.realName}<div class="text-muted" style="font-size: 0.6rem;">${user.aojUserName}</div></a>`;
     thUser.classList.add("user");
     tr.appendChild(thUser);
     for (const task of taskList) {
@@ -117,7 +131,7 @@ function updateStatus(userList, taskList, paramLimitTime, paramWholeLimitTime) {
   for (let i = 0; i < userList.length; i++) {
     const user = userList[i];
     new Promise((resolve, reject) => {
-      resolve(downloadSubmissions(user));
+      resolve(downloadSubmissions(user.aojUserName));
     }).then((submissions) => {
       const now = new Date();
 

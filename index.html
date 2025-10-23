@@ -28,6 +28,10 @@
         min-width: 3rem;
       }
 
+      table th.user a {
+        min-width: 10rem;
+      }
+
       table a:hover {
         background-color: rgba(0, 0, 0, 0.1);
       }
@@ -84,13 +88,13 @@
       gtag("config", "G-0YCEGH6ERT");
     </script>
 
-    <title>AOJ ユーザリスト × 問題リスト</title>
+    <title>AOJ アカウントリスト × 問題リスト</title>
   </head>
 
   <body>
     <nav class="navbar navbar-light bg-light">
       <div class="container-fluid">
-        <h1 class="navbar-brand mb-0 h1">AOJ ユーザリスト × 問題リスト</h1>
+        <h1 class="navbar-brand mb-0 h1">AOJ アカウントリスト × 問題リスト</h1>
       </div>
     </nav>
     <div class="container mt-4">
@@ -99,15 +103,15 @@
         <div class="card-body">
           <form action="" method="GET">
             <div class="col-12 mb-4">
-              <label for="userList" class="form-label">ユーザリスト</label>
+              <label for="userList" class="form-label">アカウントリスト</label>
               <textarea
                 class="form-control"
                 id="userList"
                 name="userList"
                 rows="3"
-                placeholder="chokudai
-snuke
-(ユーザを改行区切りで入力)"
+                placeholder="高橋直大,chokudai
+二階堂建人,snuke
+(AOJアカウントを改行区切りで入力．「表示名,AOJアカウントID」の形式)"
               ></textarea>
             </div>
             <div class="col-12 mb-4">
@@ -119,7 +123,7 @@ snuke
                 rows="3"
                 placeholder="ITP1-1-A,https://onlinejudge.u-aizu.ac.jp/problems/ITP1_1_A
 ITP1-1-B,https://onlinejudge.u-aizu.ac.jp/problems/ITP1_1_B
-(問題で改行区切りで入力，各問題は[表示問題名][半角カンマ 1 個][URL]の順，問題名は正式名称でなくても OK)"
+(問題で改行区切りで入力．「表示問題名,URL」の形式．問題名は正式名称でなくても OK)"
               ></textarea>
             </div>
             <div class="col-12 mb-4">
@@ -158,7 +162,7 @@ ITP1-1-B,https://onlinejudge.u-aizu.ac.jp/problems/ITP1_1_B
       <table class="table table-bordered">
         <thead>
           <tr id="taskTableHeader">
-            <th class="user">ユーザ名</th>
+            <th class="user">アカウント</th>
           </tr>
         </thead>
         <tbody id="taskTableBody"></tbody>
